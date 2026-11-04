@@ -1,0 +1,20 @@
+// Placeholder photos from Wikimedia Commons (demo only). Replace via the admin panel.
+export const IMG = {
+  "komatsu-pc200": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/KOMATSU_EXCAVATOR_AVANCE_PC200.jpg/960px-KOMATSU_EXCAVATOR_AVANCE_PC200.jpg",
+  "komatsu-pc60": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/KOMATSU_EXCAVATOR_AVANCE_PC60.jpg/960px-KOMATSU_EXCAVATOR_AVANCE_PC60.jpg",
+  "komatsu-pc138": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Komatsu_PC138US_Leign%C3%A9_86_2013.jpg/960px-Komatsu_PC138US_Leign%C3%A9_86_2013.jpg",
+  "dozer-komatsu": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Komatsu_bulldozer_pushing_coal_in_Power_plant_Ljubljana_%28winter_2017%29.jpg/960px-Komatsu_bulldozer_pushing_coal_in_Power_plant_Ljubljana_%28winter_2017%29.jpg",
+  "dozer-liebherr": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Liebherr_bulldozer-20240815-RM-171920.jpg/960px-Liebherr_bulldozer-20240815-RM-171920.jpg",
+  "loader-cat": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Caterpillar_950k_Wheel_Loader.jpg/960px-Caterpillar_950k_Wheel_Loader.jpg",
+  "howo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Howo_Sinotruk_Mining_Dump_Truck_%28Mining_Indonesia_2026%29.jpg/960px-Howo_Sinotruk_Mining_Dump_Truck_%28Mining_Indonesia_2026%29.jpg",
+  "lovol": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Lovol_LT90_Rigid_Dump_Truck_%28Mining_Indonesia_2026%29.jpg/960px-Lovol_LT90_Rigid_Dump_Truck_%28Mining_Indonesia_2026%29.jpg",
+  "arocs": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Mercedes-Benz_Arocs_-_dump_truck_version_%281%29.JPG/960px-Mercedes-Benz_Arocs_-_dump_truck_version_%281%29.JPG",
+  "crane-ltm": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/A_Liebherr_LTM_1500-8.1_crane_truck_in_Taiwan_01.jpg/960px-A_Liebherr_LTM_1500-8.1_crane_truck_in_Taiwan_01.jpg",
+  "crane-tatra": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/TATRA_148_-_AB_063.2_mobile_crane_-_01.jpg/960px-TATRA_148_-_AB_063.2_mobile_crane_-_01.jpg",
+  "backhoe": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Case_580_Super_L_backhoe_loader_-_1.jpg/960px-Case_580_Super_L_backhoe_loader_-_1.jpg",
+  "bobcat": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Bobcat_T650_compact_track_loader_%28side_view%29.jpg/960px-Bobcat_T650_compact_track_loader_%28side_view%29.jpg",
+  "ship": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Container_Ship_at_the_Hai_Phong_International_Container_Terminal_01.jpg/960px-Container_Ship_at_the_Hai_Phong_International_Container_Terminal_01.jpg",
+  "tower": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Liebherr_tower_crane_at_reconstruction_of_the_GES-2_in_Moscow.jpg/960px-Liebherr_tower_crane_at_reconstruction_of_the_GES-2_in_Moscow.jpg",
+  "cat330": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Caterpillar_330_excavator_on_a_pile_of_dirt.jpg/960px-Caterpillar_330_excavator_on_a_pile_of_dirt.jpg",
+  "jcb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/2023-02-20%2C_JCB_JS220LC_tracked_excavator%2C_Ve%C5%BEe_Brezovec_construction_site%2C_Doln%C3%BD_Kub%C3%ADn%2C_Slovakia.jpg/960px-2023-02-20%2C_JCB_JS220LC_tracked_excavator%2C_Ve%C5%BEe_Brezovec_construction_site%2C_Doln%C3%BD_Kub%C3%ADn%2C_Slovakia.jpg",
+} as const;
