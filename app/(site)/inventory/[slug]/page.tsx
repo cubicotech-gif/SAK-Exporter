@@ -6,6 +6,7 @@ import { money, num } from "@/lib/format";
 import Gallery from "@/components/Gallery";
 import LeadForm from "@/components/LeadForm";
 import MachineCard from "@/components/MachineCard";
+import Icon from "@/components/Icons";
 
 type P = Promise<{ slug: string }>;
 
@@ -30,7 +31,7 @@ export default async function Machine({ params }: { params: P }) {
   ];
   const specs = Object.entries(p.specs ?? {});
   return (
-    <div className="wrap">
+    <div className="wrap detail-pad">
       <div className="crumbs"><Link href="/inventory">Inventory</Link> / <Link href={`/inventory?category=${encodeURIComponent(p.category)}`}>{p.category}</Link> / {p.title}</div>
       <div className="detail">
         <div>
@@ -44,7 +45,7 @@ export default async function Machine({ params }: { params: P }) {
           <p>{p.terms || s.payment_terms}</p>
           <div className="note">Photos are of the actual unit or a representative unit of the same model. Ask us for a live video walk-around before you commit.</div>
         </div>
-        <aside className="pricebox">
+        <aside className="pricebox" id="order">
           <span className={`pill ${p.status}`}>{p.status === "available" ? "Available" : p.status === "reserved" ? "Reserved" : "Sold"}</span>
           <div className="big" style={{ marginTop: 10 }}>{money(p.price_usd)}</div>
           {p.price_usd != null && <p className="muted small" style={{ margin: "4px 0 0" }}>{p.price_note || "FOB China port"}</p>}
@@ -58,9 +59,17 @@ export default async function Machine({ params }: { params: P }) {
               <LeadForm productId={p.id} mode="order" deposit={s.deposit_percent} cta={p.status === "reserved" ? "Ask about this machine" : "Place order request"} />
             </>
           )}
+          <ul className="perks">
+            <li><Icon n="shield" size={18} />Inspection report &amp; video before the balance</li>
+            <li><Icon n="doc" size={18} />Invoice, packing list &amp; bill of lading included</li>
+            <li><Icon n="lock" size={18} />Only {s.deposit_percent}% to confirm your order</li>
+          </ul>
           <p className="small" style={{ marginTop: 16 }}>Prefer chat? <a href={`https://wa.me/${s.whatsapp}?text=${encodeURIComponent("Hi, I'm interested in: " + p.title)}`} target="_blank" rel="noopener"><u>WhatsApp us about this machine</u></a></p>
         </aside>
       </div>
+      {p.status !== "sold" && (
+        <div className="mbar"><div><b>{money(p.price_usd)}</b><small>{p.price_usd != null ? "FOB China" : "Ask for a quote"}</small></div><a href="#order" className="btn sm">Order this machine</a></div>
+      )}
       {related.length > 0 && (<section style={{ padding: "0 0 64px" }}><h2>Similar machines</h2><div className="grid">{related.map((r) => <MachineCard key={r.id} p={r} />)}</div></section>)}
     </div>
   );

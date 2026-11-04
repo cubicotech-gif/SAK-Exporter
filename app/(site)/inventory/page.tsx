@@ -36,6 +36,10 @@ export default async function Inventory({ searchParams }: { searchParams: SP }) 
       <div className="page-head"><div className="wrap">
         <h1>Machinery inventory</h1>
         <p className="muted" style={{ margin: 0 }}>{all.length} machines listed · prices are FOB China port in US dollars</p>
+        <div className="chipbar">
+          <Link href="/inventory" className={!sp.category ? "on" : ""}>All</Link>
+          {CATEGORIES.map((c) => <Link key={c} href={`/inventory?category=${encodeURIComponent(c)}`} className={sp.category === c ? "on" : ""}>{c}</Link>)}
+        </div>
       </div></div>
       <div className="wrap inv">
         <form className="filters" method="get">

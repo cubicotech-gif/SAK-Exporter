@@ -56,6 +56,7 @@ export function Footer({ s }: { s: Settings }) {
               <Link href="/cookies">Cookie Policy</Link>
             </div>
           </div>
+          <div className="big" aria-hidden="true">{s.company}</div>
           <div className="legal">
             <span>© {new Date().getFullYear()} {s.company}. All rights reserved.</span>
             <span>Photos shown are for illustration. Specifications are confirmed in the inspection report.</span>
