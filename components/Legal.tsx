@@ -5,10 +5,10 @@ export default async function Legal({ title, children }: { title: string; childr
   const s = await getSettings();
   return (
     <>
-      <div className="page-head graticule"><div className="wrap">
-        <span className="label o">Legal</span>
+      <div className="page-head"><div className="wrap">
+        <span className="eyebrow dark"><span className="dot" />Legal</span>
         <h1>{title}</h1>
-        <p className="mono small">Last updated: 4 November 2026 · {s.company}</p>
+        <p className="small">Last updated: 4 November 2026 · {s.company}</p>
       </div></div>
       <section className="block"><div className="wrap legal-grid">
         <LegalNav />

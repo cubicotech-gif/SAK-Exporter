@@ -1,28 +1,26 @@
-/** Container-door mark: an orange shipping container end with lock bars. */
+/** Mark: a rounded tile with an upward route arrow — global sourcing, two divisions. */
 export function Mark({ size = 38 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <rect x="1" y="1" width="38" height="38" rx="4" fill="#ff5b1f" />
-      <g stroke="#0b1620" strokeWidth="2.2" strokeLinecap="round">
-        <line x1="10" y1="8" x2="10" y2="32" />
-        <line x1="16.5" y1="8" x2="16.5" y2="32" />
-        <line x1="23.5" y1="8" x2="23.5" y2="32" />
-        <line x1="30" y1="8" x2="30" y2="32" />
-      </g>
-      <rect x="7" y="17" width="26" height="6" rx="1" fill="#0b1620" />
-      <text x="20" y="22" textAnchor="middle" fontFamily="monospace" fontWeight="700" fontSize="5.4" fill="#ff5b1f" letterSpacing=".5">SAK</text>
+      <defs>
+        <linearGradient id="lg-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff6a1a" /><stop offset="1" stopColor="#ff9a3c" /></linearGradient>
+        <linearGradient id="lg-b" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#3a6bff" /><stop offset="1" stopColor="#22c3ee" /></linearGradient>
+      </defs>
+      <rect width="40" height="40" rx="12" fill="#0c1424" />
+      <path d="M9 27c5-0 8-3 11-8s6-8 11-8" fill="none" stroke="url(#lg-a)" strokeWidth="4" strokeLinecap="round" />
+      <path d="M9 17c4 0 6 2 8 4" fill="none" stroke="url(#lg-b)" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="31" cy="11" r="3.2" fill="#fff" />
     </svg>
   );
 }
 
 export default function Logo({ name, light = false }: { name: string; light?: boolean }) {
-  const [first, ...rest] = name.split(" ");
   return (
     <span className="logo">
       <Mark />
       <span>
-        <span className="name" style={light ? { color: "#fff" } : undefined}>{first}</span>
-        <span className="sub">{(rest.join(" ") || "Exporters").toUpperCase()} · CN→WORLD</span>
+        <span className="name" style={light ? { color: "#fff" } : undefined}>{name}</span>
+        <span className="sub" style={light ? { color: "#8592a6" } : undefined}>Machinery · Cars · Parts — worldwide</span>
       </span>
     </span>
   );

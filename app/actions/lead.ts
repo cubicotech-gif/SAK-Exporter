@@ -21,7 +21,19 @@ export async function submitLead(_: FormState, f: FormData): Promise<FormState> 
 
   const productId = s(f, "product_id", 80);
   const product = productId ? await getProduct(productId) : null;
-  const type = s(f, "type") === "order" && product ? "order" : "inquiry";
+  const rawType = s(f, "type");
+  const type: Lead["type"] = rawType === "order" && product ? "order" : rawType === "part_request" ? "part_request" : "inquiry";
+
+  // Structured extras: price quote from the calculator, and part-finder details.
+  const lines = [
+    s(f, "vin", 40) && `VIN: ${s(f, "vin", 40).toUpperCase()}`,
+    s(f, "part_no", 80) && `Part number: ${s(f, "part_no", 80).toUpperCase()}`,
+    s(f, "vehicle", 160) && `Vehicle: ${s(f, "vehicle", 160)}`,
+    s(f, "quote", 600) && `Quote: ${s(f, "quote", 600)}`,
+  ].filter(Boolean);
+  if (type === "part_request" && !s(f, "vin") && !s(f, "part_no") && !s(f, "vehicle") && !s(f, "message")) {
+    return { error: "Please give us your VIN, a part number, or the vehicle and part you need." };
+  }
 
   let lead: Lead;
   try {
@@ -33,7 +45,7 @@ export async function submitLead(_: FormState, f: FormData): Promise<FormState> 
       company: s(f, "company", 160),
       port: s(f, "port", 160),
       quantity: Math.min(Math.max(parseInt(s(f, "quantity", 4)) || 1, 1), 999),
-      message: s(f, "message", 2000),
+      message: [...lines, s(f, "message", 2000)].filter(Boolean).join("\n"),
     });
   } catch (e) {
     console.error("[lead] could not save:", e);

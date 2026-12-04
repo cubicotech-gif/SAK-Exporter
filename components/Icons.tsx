@@ -13,6 +13,13 @@ const P: Record<string, string> = {
   mail: "M3 6h18v12H3V6zm0 0l9 7 9-7",
   globe: "M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18",
   box: "M3 7l9-4 9 4v10l-9 4-9-4V7zm0 0l9 4 9-4M12 11v10",
+  x: "M7 7l10 10M17 7L7 17",
+  heart: "M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z",
+  car: "M5 16h14M6 16v2m12-2v2M4 13l2-5a2 2 0 012-1h8a2 2 0 012 1l2 5v3H4v-3zm3 0h.01M17 13h.01",
+  gear: "M12 9a3 3 0 100 6 3 3 0 000-6zm0-6v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1",
+  truck: "M3 6h11v10H3V6zm11 4h4l3 3v3h-7v-6zM7 19a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4z",
+  cal: "M4 7h16v13H4V7zm0-3h16v3M8 3v3m8-3v3",
+  tag: "M3 12V4h8l10 10-8 8L3 12zm5-5h.01",
 };
 export default function Icon({ n, size = 22 }: { n: keyof typeof P | string; size?: number }) {
   return (
