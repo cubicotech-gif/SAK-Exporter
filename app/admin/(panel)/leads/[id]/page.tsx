@@ -16,9 +16,9 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
       <div className="two" style={{ alignItems: "start", gap: 20 }}>
         <div>
           <div className="panel">
-            <h3>{l.type === "order" ? "Order request" : "Enquiry"}</h3>
+            <h3>{l.type === "order" ? "Order request" : l.type === "part_request" ? "Part sourcing request" : "Enquiry"}</h3>
             <table className="facts"><tbody>
-              <tr><th>Machine</th><td>{l.product_title || "General enquiry"}</td></tr>
+              <tr><th>Item</th><td>{l.product_title || (l.type === "part_request" ? "Part sourcing (see message)" : "General enquiry")}</td></tr>
               <tr><th>Quantity</th><td>{l.quantity}</td></tr>
               <tr><th>Destination</th><td>{[l.port, l.country].filter(Boolean).join(", ")}</td></tr>
               <tr><th>Received</th><td>{new Date(l.created_at).toLocaleString("en-GB")}</td></tr>
@@ -34,7 +34,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               <tr><th>Phone</th><td>{l.phone}</td></tr>
             </tbody></table>
             <a className="btn sm" href={`https://wa.me/${wa}`} target="_blank" rel="noopener">WhatsApp</a>{" "}
-            <a className="btn sm ghost" href={`mailto:${l.email}?subject=${encodeURIComponent("Your enquiry " + l.ref)}`}>Email</a>
+            <a className="btn sm ghost" href={`mailto:${l.email}?subject=${encodeURIComponent("Your enquiry " + l.ref)}`}>Email</a>{" "}
+            <Link className="btn sm ink" href={`/admin/invoice/${l.id}`}>Proforma invoice</Link>
           </div>
         </div>
         <div>

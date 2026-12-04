@@ -12,7 +12,7 @@ export function slugify(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 70);
 }
 export const COUNTRIES = [
-  "Algeria","Angola","Australia","Bangladesh","Bolivia","Brazil","Cameroon","Chile","Colombia","DR Congo","Ecuador","Egypt","Ethiopia","Ghana","Guinea","India","Indonesia","Iraq","Jordan","Kazakhstan","Kenya","Kuwait","Libya","Madagascar","Malaysia","Mali","Mexico","Mongolia","Morocco","Mozambique","Myanmar","Nepal","Nigeria","Oman","Pakistan","Papua New Guinea","Peru","Philippines","Qatar","Russia","Saudi Arabia","Senegal","Sierra Leone","South Africa","Sri Lanka","Sudan","Tanzania","Thailand","Turkey","Uganda","United Arab Emirates","Uzbekistan","Vietnam","Zambia","Zimbabwe","Other",
+  "Algeria","Angola","Australia","Bangladesh","Bolivia","Brazil","Cameroon","Chile","Colombia","DR Congo","Ecuador","Egypt","Ethiopia","Ghana","Guinea","India","Jamaica","Indonesia","Iraq","Jordan","Kazakhstan","Kenya","Kuwait","Libya","Madagascar","Malaysia","Mali","Mexico","Mongolia","Morocco","Mozambique","Myanmar","Nepal","Nigeria","Oman","Pakistan","Papua New Guinea","Peru","Philippines","Qatar","Russia","Saudi Arabia","Senegal","Sierra Leone","South Africa","Sri Lanka","Sudan","Tanzania","Thailand","Turkey","Uganda","United Arab Emirates","United Kingdom","United States","Uzbekistan","Vietnam","Zambia","Zimbabwe","Other",
 ];
 
 /** UN/LOCODE-style port codes for common Chinese export ports (display only). */

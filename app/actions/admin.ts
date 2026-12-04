@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { endSession, loginEnabled, requireAdmin, startSession } from "@/lib/auth";
 import { deleteLead, deleteProduct, getLead, getProduct, importDemoData, saveProduct, saveSettings, updateLead, uploadImage, getSettings } from "@/lib/db";
 import { slugify } from "@/lib/format";
-import { LEAD_STATUSES, type LeadStatus, type Product } from "@/lib/types";
+import { CATEGORIES, FEATURES_KEY, LEAD_STATUSES, PART_FIELDS, STRUCTURED_KEYS, VEHICLE_FIELDS, isPart, isVehicle, type LeadStatus, type Product } from "@/lib/types";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const n = (f: FormData, k: string): number | null => {
@@ -48,10 +48,24 @@ export async function saveProductAction(f: FormData) {
   const title = s(f, "title").slice(0, 160);
   if (!title) redirect(id ? `/admin/products/${id}?err=title` : "/admin/products/new?err=title");
 
+  const category = (CATEGORIES as readonly string[]).includes(s(f, "category")) ? s(f, "category") : "Excavators";
   const specs: Record<string, string> = {};
   for (const line of s(f, "specs").split("\n")) {
     const i = line.indexOf(":");
-    if (i > 0 && line.slice(i + 1).trim()) specs[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    const k = line.slice(0, i).trim();
+    if (i > 0 && line.slice(i + 1).trim() && !STRUCTURED_KEYS.has(k)) specs[k] = line.slice(i + 1).trim();
+  }
+  // Structured fields: vehicle fields for vehicles, part fields for parts (machinery uses the free-form list only).
+  const structured = isVehicle(category) ? { prefix: "v", fields: VEHICLE_FIELDS } : isPart(category) ? { prefix: "p", fields: PART_FIELDS } : null;
+  if (structured) {
+    for (const fd of structured.fields) {
+      const v = s(f, `${structured.prefix}:${fd.key}`).slice(0, 300);
+      if (v) specs[fd.key] = v;
+    }
+  }
+  if (isVehicle(category)) {
+    const feats = f.getAll("features").map(String).filter(Boolean);
+    if (feats.length) specs[FEATURES_KEY] = feats.join(", ");
   }
   const images = s(f, "images").split("\n").map((x) => x.trim()).filter(Boolean);
   for (const file of f.getAll("files")) {
@@ -66,7 +80,7 @@ export async function saveProductAction(f: FormData) {
     id,
     slug: existing?.slug ?? `${slugify(title)}-${Math.random().toString(36).slice(2, 6)}`,
     title,
-    category: s(f, "category") || "Excavators",
+    category,
     brand: s(f, "brand"),
     model: s(f, "model"),
     year: n(f, "year"),
@@ -144,6 +158,13 @@ export async function saveSettingsAction(f: FormData) {
     announcement: s(f, "announcement"),
     deposit_percent: Math.min(Math.max(n(f, "deposit_percent") ?? 50, 1), 100),
     payment_terms: s(f, "payment_terms"),
+    insurance_percent: Math.min(Math.max(n(f, "insurance_percent") ?? cur.insurance_percent, 0), 20),
+    inspection_fee: Math.max(n(f, "inspection_fee") ?? cur.inspection_fee, 0),
+    payment_days: Math.min(Math.max(n(f, "payment_days") ?? cur.payment_days, 1), 60),
+    bank_details: s(f, "bank_details"),
+    invoice_bank: s(f, "invoice_bank").slice(0, 2000),
+    freight_table: s(f, "freight_table") || cur.freight_table,
+    shipping_schedule: s(f, "shipping_schedule"),
   });
   refresh();
   redirect("/admin/content?saved=1");

@@ -3,10 +3,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const LINKS = [
-  ["/inventory", "Inventory"],
-  ["/how-it-works", "How it works"],
-  ["/about", "About"],
+const LINKS: [string, string, string?][] = [
+  ["/machinery", "Heavy Machinery", "m"],
+  ["/cars", "Cars & SUVs", "a"],
+  ["/parts", "Auto Parts", "a"],
+  ["/parts-finder", "Parts Finder"],
+  ["/shipping-schedule", "Shipping Schedule"],
+  ["/how-it-works", "How to Buy"],
   ["/contact", "Contact"],
 ];
 
@@ -16,14 +19,11 @@ export default function Nav() {
   useEffect(() => setOpen(false), [path]);
   return (
     <>
-      <button className="menu-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="site-nav">
-        {open ? "CLOSE" : "MENU"}
-      </button>
+      <button className="menu-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="site-nav">{open ? "Close" : "Menu"}</button>
       <nav id="site-nav" className={`nav ${open ? "open" : ""}`}>
-        {LINKS.map(([href, label]) => (
-          <Link key={href} href={href} className={path.startsWith(href) ? "on" : ""}>{label}</Link>
+        {LINKS.map(([href, label, d]) => (
+          <Link key={href} href={href} className={`${path.startsWith(href) ? "on" : ""} ${d ? `d-${d}` : ""}`}>{d && <i />}{label}</Link>
         ))}
-        <Link href="/contact" className="btn sm">Request a quote</Link>
       </nav>
     </>
   );

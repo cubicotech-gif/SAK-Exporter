@@ -35,7 +35,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
               </td>
             </tr>
           ))}
-          {products.length === 0 && <tr><td colSpan={6} className="muted">No machines yet. Add your first one.</td></tr>}
+          {products.length === 0 && <tr><td colSpan={6} className="muted">No items yet. Add your first one.</td></tr>}
         </tbody></table>
       </div>
     </>

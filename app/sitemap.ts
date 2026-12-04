@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic"; // include machines added after the last
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const pages = ["", "/inventory", "/how-it-works", "/about", "/contact", "/terms", "/privacy", "/payment-and-refunds", "/cookies"];
+  const pages = ["", "/machinery", "/cars", "/parts", "/parts-finder", "/shipping-schedule", "/inventory", "/how-it-works", "/about", "/contact", "/terms", "/privacy", "/payment-and-refunds", "/cookies"];
   const products = await listProducts().catch(() => []);
   return [
     ...pages.map((p) => ({ url: base + p, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.6 })),
