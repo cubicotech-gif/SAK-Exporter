@@ -8,6 +8,7 @@ import { PART_CATEGORIES } from "@/lib/types";
 import PartRequestForm from "@/components/PartRequestForm";
 import SearchPanel from "@/components/SearchPanel";
 import Icon from "@/components/Icons";
+import { thumb } from "@/lib/images";
 
 export const metadata: Metadata = { title: "Parts finder — search by VIN or part number", description: "Find car parts by VIN, OEM part number, or make and model. Genuine and aftermarket parts sourced worldwide." };
 
@@ -52,7 +53,7 @@ export default async function PartsFinder() {
             {PART_CATEGORIES.map((c) => {
               const n = parts.filter((p) => p.category === c).length;
               const img = parts.find((p) => p.category === c && p.images[0])?.images[0];
-              return <Link key={c} href={`/parts?cat=${encodeURIComponent(c)}`} className="tile">{img ? <img src={img} alt="" loading="lazy" /> : <div className="tile-ph"><Icon n="gear" size={30} /></div>}<b>{c}</b><span>{n ? `${n} in stock` : "Sourced to order"}</span></Link>;
+              return <Link key={c} href={`/parts?cat=${encodeURIComponent(c)}`} className="tile">{img ? <img src={thumb(img, 330)} alt="" loading="lazy" /> : <div className="tile-ph"><Icon n="gear" size={30} /></div>}<b>{c}</b><span>{n ? `${n} in stock` : "Sourced to order"}</span></Link>;
             })}
           </div>
           {makes.length > 0 && (

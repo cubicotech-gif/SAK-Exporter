@@ -1,3 +1,4 @@
+import { thumb } from "@/lib/images";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -39,7 +40,7 @@ export default async function Item({ params }: { params: P }) {
   const km = mileage(p);
   const dest = findDest(s, pf.country, pf.port);
   const similar = all.filter((x) => x.id !== p.id && x.status !== "sold" && (x.category === p.category || (part && spec(x, SPEC_FITS) && spec(p, SPEC_FITS) && spec(x, SPEC_FITS).split(" ")[0] === spec(p, SPEC_FITS).split(" ")[0]))).slice(0, 4);
-  const minis = all.map((x) => ({ slug: x.slug, title: x.title, img: x.images[0], price: fmt(x.price_usd, pf.cur), id: stockId(x) }));
+  const minis = all.map((x) => ({ slug: x.slug, title: x.title, img: thumb(x.images[0], 330), price: fmt(x.price_usd, pf.cur), id: stockId(x) }));
 
   const quick: [string, string][] = part
     ? [["Part no.", spec(p, "Part number") || spec(p, "Engine code") || "—"], ["Condition", spec(p, "Part condition") || p.condition], ["In stock", spec(p, "Quantity available") ? `${spec(p, "Quantity available")} pcs` : "Ask"], ["Ships from", originCountry(p)]]

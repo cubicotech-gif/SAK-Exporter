@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { revalidateTag, unstable_cache } from "next/cache";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { DEFAULT_SETTINGS, SEED_LEADS, SEED_PRODUCTS } from "./seed";
 import type { Lead, LeadStatus, Product, Settings } from "./types";
@@ -24,7 +25,7 @@ function sb(): SupabaseClient {
 
 // ---------- in-memory demo store ----------
 type Mem = { products: Product[]; leads: Lead[]; settings: Settings };
-const g = globalThis as unknown as { __sak?: Mem; __sakDbError?: string | null };
+const g = globalThis as unknown as { __sak?: Mem; __sakDbError?: string | null; __sakDownUntil?: number };
 function mem(): Mem {
   if (!g.__sak) {
     g.__sak = {
@@ -44,28 +45,54 @@ function fail(e: { message: string; code?: string } | null): void {
   if (e) throw new DbError(e);
 }
 
-/** Run a Supabase read; on any failure log it, remember it for the admin, and use the fallback. */
+const DB_TIMEOUT_MS = 2500;
+const DOWN_FOR_MS = 60_000;
+
+/** Reject if the database hasn't answered in time, so a slow or unreachable database can't hold pages up. */
+function withTimeout<T>(p: PromiseLike<T>, ms = DB_TIMEOUT_MS): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error(`Database did not answer within ${ms / 1000}s`)), ms);
+    Promise.resolve(p).then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+  });
+}
+
+/**
+ * Run a Supabase read; on any failure log it, remember it for the admin, and use the fallback.
+ * After a failure, skip the database for a minute so every page doesn't wait for the same timeout again.
+ */
 async function safeRead<T>(label: string, run: () => Promise<T>, fallback: () => T): Promise<T> {
+  if ((g.__sakDownUntil ?? 0) > Date.now()) return fallback();
   try {
-    const out = await run();
+    const out = await withTimeout(run());
     g.__sakDbError = null;
     return out;
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     g.__sakDbError = msg;
+    g.__sakDownUntil = Date.now() + DOWN_FOR_MS;
     console.error(`[db] ${label} failed, showing demo data instead:`, msg);
     return fallback();
   }
+}
+
+/** Public reads are cached for 60 s and refreshed straight away whenever the admin saves. Errors are never cached. */
+const TAG_PRODUCTS = "products";
+const TAG_SETTINGS = "settings";
+const cached = <A extends unknown[], R>(fn: (...a: A) => Promise<R>, key: string, tag: string) =>
+  unstable_cache(fn, [key], { revalidate: 60, tags: [tag] });
+function bust(tag: string) {
+  try { revalidateTag(tag); } catch { /* outside a request (e.g. scripts) — nothing cached to clear */ }
 }
 
 /** Live check used by the admin dashboard. Returns null when the database is healthy. */
 export async function dbProblem(): Promise<string | null> {
   if (!usingSupabase) return null;
   try {
-    const r1 = await sb().from("products").select("id", { head: true, count: "exact" });
+    const r1 = await withTimeout(sb().from("products").select("id", { head: true, count: "exact" }), 5000);
     fail(r1.error);
-    const r2 = await sb().from("leads").select("id", { head: true, count: "exact" });
+    const r2 = await withTimeout(sb().from("leads").select("id", { head: true, count: "exact" }), 5000);
     fail(r2.error);
+    g.__sakDownUntil = 0;
     return null;
   } catch (e) {
     return e instanceof Error ? e.message : String(e);
@@ -75,24 +102,28 @@ export async function dbProblem(): Promise<string | null> {
 // ---------- products ----------
 const byNewest = <T extends { created_at: string }>(a: T, b: T) => b.created_at.localeCompare(a.created_at);
 
+const readProducts = cached(async (): Promise<Product[]> => {
+  const { data, error } = await sb().from("products").select("*").order("created_at", { ascending: false });
+  fail(error);
+  return (data ?? []) as Product[];
+}, "products:all", TAG_PRODUCTS);
+
 export async function listProducts(): Promise<Product[]> {
   const demo = () => [...mem().products].sort(byNewest);
   if (!usingSupabase) return demo();
-  return safeRead("listProducts", async () => {
-    const { data, error } = await sb().from("products").select("*").order("created_at", { ascending: false });
-    fail(error);
-    return (data ?? []) as Product[];
-  }, demo);
+  return safeRead("listProducts", readProducts, demo);
 }
+
+const readProductBySlug = cached(async (slug: string): Promise<Product | null> => {
+  const { data, error } = await sb().from("products").select("*").eq("slug", slug).maybeSingle();
+  fail(error);
+  return (data as Product) ?? null;
+}, "products:slug", TAG_PRODUCTS);
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   const demo = () => mem().products.find((p) => p.slug === slug) ?? null;
   if (!usingSupabase) return demo();
-  return safeRead("getProductBySlug", async () => {
-    const { data, error } = await sb().from("products").select("*").eq("slug", slug).maybeSingle();
-    fail(error);
-    return (data as Product) ?? null;
-  }, demo);
+  return safeRead("getProductBySlug", () => readProductBySlug(slug), demo);
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -120,19 +151,18 @@ export async function saveProduct(input: Omit<Product, "id" | "created_at"> & { 
     return p;
   }
   const { id, ...row } = input;
-  if (id) {
-    const { data, error } = await sb().from("products").update(row).eq("id", id).select().single();
-    fail(error);
-    return data as Product;
-  }
-  const { data, error } = await sb().from("products").insert(row).select().single();
+  const { data, error } = id
+    ? await sb().from("products").update(row).eq("id", id).select().single()
+    : await sb().from("products").insert(row).select().single();
   fail(error);
+  bust(TAG_PRODUCTS);
   return data as Product;
 }
 
 export async function deleteProduct(id: string): Promise<void> {
   if (!usingSupabase) { mem().products = mem().products.filter((p) => p.id !== id); return; }
   fail((await sb().from("products").delete().eq("id", id)).error);
+  bust(TAG_PRODUCTS);
 }
 
 export async function uploadImage(file: File): Promise<string | null> {
@@ -205,18 +235,21 @@ export async function deleteLead(id: string): Promise<void> {
 }
 
 // ---------- settings ----------
+const readSettings = cached(async (): Promise<Settings> => {
+  const { data, error } = await sb().from("settings").select("data").eq("id", 1).maybeSingle();
+  fail(error);
+  return { ...DEFAULT_SETTINGS, ...((data?.data as Partial<Settings>) ?? {}) };
+}, "settings", TAG_SETTINGS);
+
 export async function getSettings(): Promise<Settings> {
   if (!usingSupabase) return { ...mem().settings };
-  return safeRead("getSettings", async () => {
-    const { data, error } = await sb().from("settings").select("data").eq("id", 1).maybeSingle();
-    fail(error);
-    return { ...DEFAULT_SETTINGS, ...((data?.data as Partial<Settings>) ?? {}) };
-  }, () => ({ ...DEFAULT_SETTINGS }));
+  return safeRead("getSettings", readSettings, () => ({ ...DEFAULT_SETTINGS }));
 }
 
 export async function saveSettings(s: Settings): Promise<void> {
   if (!usingSupabase) { mem().settings = s; return; }
   fail((await sb().from("settings").upsert({ id: 1, data: s })).error);
+  bust(TAG_SETTINGS);
 }
 
 // ---------- demo import ----------
@@ -227,6 +260,7 @@ export async function importDemoData(): Promise<void> {
   const have = new Set((existing ?? []).map((p: { slug: string }) => p.slug));
   const rows = SEED_PRODUCTS.filter((p) => !have.has(p.slug));
   if (rows.length) fail((await sb().from("products").insert(rows)).error);
+  bust(TAG_PRODUCTS);
   const { count, error: e2 } = await sb().from("leads").select("id", { head: true, count: "exact" });
   fail(e2);
   if (!count) fail((await sb().from("leads").insert(SEED_LEADS)).error);

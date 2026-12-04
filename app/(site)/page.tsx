@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getSettings, listProducts } from "@/lib/db";
 import { prefs } from "@/lib/prefs";
-import { IMG } from "@/lib/images";
+import { IMG, thumb } from "@/lib/images";
 import { countBy, facets, findDest, flag, isNew, originCountry, parseFreight, quote, scopeOf } from "@/lib/catalog";
 import { parseSchedule, shortDate } from "@/lib/schedule";
 import { ProductCard } from "@/components/ProductCard";
@@ -48,12 +48,12 @@ export default async function Home() {
               <div className="cap"><div><b>Cars, SUVs &amp; vans</b><small>Japan · UAE · Germany · Thailand</small></div><span className="go"><Icon n="arrow" size={18} /></span></div>
             </Link>
             <Link href="/parts" className="show-card a">
-              <img src={IMG.workbench} alt="" />
+              <img src={thumb(IMG.workbench)} alt="" loading="lazy" />
               <span className="tag auto">Auto parts · {parts.length}</span>
               <div className="cap"><div><b>Auto parts</b><small>Search by VIN or OEM number</small></div><span className="go"><Icon n="arrow" size={18} /></span></div>
             </Link>
             <Link href="/machinery" className="show-card m">
-              <img src={IMG["komatsu-pc200"]} alt="" />
+              <img src={thumb(IMG["komatsu-pc200"])} alt="" loading="lazy" />
               <span className="tag machinery">Machinery · {mach.length}</span>
               <div className="cap"><div><b>Heavy machinery</b><small>Excavators, loaders, dozers, trucks</small></div><span className="go"><Icon n="arrow" size={18} /></span></div>
             </Link>

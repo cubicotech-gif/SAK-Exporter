@@ -6,6 +6,7 @@ import { isNew, mileage, originCountry, flag, spec, stockId, type Quote } from "
 import { partNumberOf } from "@/lib/search";
 import { FavButton } from "./client";
 import Icon from "./Icons";
+import { thumb } from "@/lib/images";
 
 function metaChips(p: Product): string[] {
   if (isPart(p.category)) return [spec(p, "Part condition") || p.condition, spec(p, "Brand / maker")].filter(Boolean);
@@ -36,7 +37,7 @@ export function ProductCard({ p, cur, q, dest, why }: { p: Product; cur: string;
   return (
     <Link href={`/inventory/${p.slug}`} className={`card ${d}`}>
       <div className="ph">
-        {p.images[0] ? <img src={p.images[0]} alt={p.title} loading="lazy" decoding="async" /> : <span className="noimg"><Icon n="box" size={34} /></span>}
+        {p.images[0] ? <img src={thumb(p.images[0])} alt={p.title} loading="lazy" decoding="async" /> : <span className="noimg"><Icon n="box" size={34} /></span>}
         <span className={`tag ${d}`}>{p.category}</span>
         <FavButton slug={p.slug} />
         {p.status !== "available" ? <span className={`badge ${p.status} corner`}>{p.status}</span> : isNew(p) ? <span className="badge plain corner newb">New arrival</span> : null}
@@ -73,7 +74,7 @@ export function ProductRow({ p, cur, q, dest, why }: { p: Product; cur: string; 
   return (
     <Link href={`/inventory/${p.slug}`} className={`row-card ${d}`}>
       <div className="ph">
-        {p.images[0] ? <img src={p.images[0]} alt={p.title} loading="lazy" decoding="async" /> : <span className="noimg"><Icon n="box" size={30} /></span>}
+        {p.images[0] ? <img src={thumb(p.images[0])} alt={p.title} loading="lazy" decoding="async" /> : <span className="noimg"><Icon n="box" size={30} /></span>}
         {p.status !== "available" && <span className={`badge ${p.status} corner`}>{p.status}</span>}
         {p.images.length > 1 && <span className="count-ph">{p.images.length} photos</span>}
       </div>
