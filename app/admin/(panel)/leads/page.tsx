@@ -18,7 +18,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         <table className="tbl"><thead><tr><th>Ref</th><th>Type</th><th>Customer</th><th>Machine</th><th>Qty</th><th>Country / port</th><th>Status</th><th>Date</th></tr></thead><tbody>
           {leads.map((l) => (
             <tr key={l.id}>
-              <td><Link href={`/admin/leads/${l.id}`}><u>{l.ref}</u></Link></td>
+              <td><Link href={`/admin/leads/${l.id}`} className="ref">{l.ref}</Link></td>
               <td>{l.type === "order" ? "Order" : "Enquiry"}</td>
               <td><b>{l.name}</b><br /><span className="muted small">{l.company || l.email}</span></td>
               <td>{l.product_title || "—"}</td><td>{l.quantity}</td>

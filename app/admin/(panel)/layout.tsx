@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { logout } from "@/app/actions/admin";
 import { requireAdmin } from "@/lib/auth";
 import { listLeads, usingSupabase } from "@/lib/db";
+import AdminNav from "@/components/AdminNav";
+import { Mark } from "@/components/Logo";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
@@ -12,14 +13,12 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   return (
     <div className="adm">
       <aside className="adm-side">
-        <div className="brand">SAK Admin<small>{usingSupabase ? "Connected to Supabase" : "Demo mode · data resets"}</small></div>
-        <Link href="/admin">Dashboard</Link>
-        <Link href="/admin/products">Inventory</Link>
-        <Link href="/admin/leads">Orders &amp; leads{newCount > 0 ? ` (${newCount})` : ""}</Link>
-        <Link href="/admin/customers">Customers</Link>
-        <Link href="/admin/content">Site content</Link>
-        <Link href="/" target="_blank">View website ↗</Link>
-        <form action={logout} style={{ marginTop: "auto" }}><button className="lnk">Sign out</button></form>
+        <div className="brand"><Mark size={32} /><div>SAK Admin<small>{usingSupabase ? "● Supabase configured" : "○ Demo mode · data resets"}</small></div></div>
+        <AdminNav newCount={newCount} />
+        <div className="foot">
+          <a href="/" target="_blank" rel="noopener">View website ↗</a>
+          <form action={logout}><button className="lnk">Sign out</button></form>
+        </div>
       </aside>
       <div className="adm-main">{children}</div>
     </div>

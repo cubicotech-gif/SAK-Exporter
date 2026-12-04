@@ -10,8 +10,8 @@ export default function Gallery({ images, alt }: { images: string[]; alt: string
       {images.length > 1 && (
         <div className="thumbs">
           {images.map((src, n) => (
-            <button key={src} className={n === i ? "on" : ""} onClick={() => setI(n)} aria-label={`Photo ${n + 1}`}>
-              <img src={src} alt="" />
+            <button key={src + n} type="button" className={n === i ? "on" : ""} onClick={() => setI(n)} aria-label={`Show photo ${n + 1}`} aria-pressed={n === i}>
+              <img src={src} alt="" loading="lazy" />
             </button>
           ))}
         </div>
