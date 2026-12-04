@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { endSession, loginEnabled, requireAdmin, startSession } from "@/lib/auth";
 import { deleteLead, deleteProduct, getLead, getProduct, importDemoData, saveProduct, saveSettings, updateLead, uploadImage, getSettings } from "@/lib/db";
@@ -13,13 +14,26 @@ const n = (f: FormData, k: string): number | null => {
 };
 const refresh = () => revalidatePath("/", "layout");
 
+// Best-effort brute-force guard: 8 wrong passwords per IP per 15 minutes (per server instance).
+const attempts = new Map<string, { n: number; until: number }>();
+const WINDOW = 15 * 60 * 1000;
+
 export async function login(_: { error?: string }, f: FormData) {
   if (!loginEnabled()) return { error: "Admin login is not set up. Add the ADMIN_PASSWORD environment variable and redeploy." };
+  const h = await headers();
+  const ip = (h.get("x-forwarded-for") || "").split(",")[0].trim() || h.get("x-real-ip") || "local";
+  const now = Date.now();
+  const a = attempts.get(ip);
+  if (a && a.until > now && a.n >= 8) return { error: "Too many attempts. Wait 15 minutes and try again." };
   const ok = await startSession(s(f, "password"));
   if (!ok) {
+    const cur = a && a.until > now ? a : { n: 0, until: now + WINDOW };
+    cur.n++;
+    attempts.set(ip, cur);
     await new Promise((r) => setTimeout(r, 700)); // slow down guessing
     return { error: "Wrong password." };
   }
+  attempts.delete(ip);
   redirect("/admin");
 }
 
@@ -31,7 +45,7 @@ export async function logout() {
 export async function saveProductAction(f: FormData) {
   await requireAdmin();
   const id = s(f, "id") || undefined;
-  const title = s(f, "title");
+  const title = s(f, "title").slice(0, 160);
   if (!title) redirect(id ? `/admin/products/${id}?err=title` : "/admin/products/new?err=title");
 
   const specs: Record<string, string> = {};
@@ -80,9 +94,10 @@ export async function deleteProductAction(f: FormData) {
 export async function setProductStatus(f: FormData) {
   await requireAdmin();
   const p = await getProduct(s(f, "id"));
-  if (p) {
+  const status = s(f, "status");
+  if (p && ["available", "reserved", "sold"].includes(status)) {
     const { id, created_at: _c, ...rest } = p;
-    await saveProduct({ ...rest, id, status: s(f, "status") as Product["status"] });
+    await saveProduct({ ...rest, id, status: status as Product["status"] });
   }
   refresh();
   redirect("/admin/products");

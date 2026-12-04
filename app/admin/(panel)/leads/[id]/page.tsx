@@ -11,8 +11,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   const wa = l.phone.replace(/\D/g, "");
   return (
     <>
-      <p><Link href="/admin/leads">← All leads</Link></p>
-      <h1>{l.ref} <span className={`pill ${l.status}`} style={{ verticalAlign: "middle", fontSize: ".9rem" }}>{LEAD_STATUSES.find((x) => x.key === l.status)?.label}</span></h1>
+      <p><Link href="/admin/leads" className="label">← All leads</Link></p>
+      <h1 className="mono">{l.ref} <span className={`pill ${l.status}`} style={{ verticalAlign: "middle", fontSize: ".9rem" }}>{LEAD_STATUSES.find((x) => x.key === l.status)?.label}</span></h1>
       <div className="two" style={{ alignItems: "start", gap: 20 }}>
         <div>
           <div className="panel">
