@@ -37,3 +37,9 @@ export const IMG = {
   engine: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/R10_Engine.jpg/960px-R10_Engine.jpg",
   shock: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/M-21I_rear_shock_absorber_dismantled_for_maintenance.jpg/960px-M-21I_rear_shock_absorber_dismantled_for_maintenance.jpg",
 } as const;
+
+/** Smaller copy for cards and thumbnails. Works for Wikimedia thumbnails; other URLs are returned unchanged. */
+export function thumb(url: string | undefined, width = 500): string | undefined {
+  if (!url) return url;
+  return url.includes("wikimedia.org/wikipedia/commons/thumb/") ? url.replace(/\/\d+px-([^/]+)$/, `/${width}px-$1`) : url;
+}

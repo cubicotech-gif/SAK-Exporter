@@ -1,4 +1,5 @@
 "use client";
+import { thumb } from "@/lib/images";
 import { useState } from "react";
 
 export default function Gallery({ images, alt }: { images: string[]; alt: string }) {
@@ -21,7 +22,7 @@ export default function Gallery({ images, alt }: { images: string[]; alt: string
         <div className="thumbs">
           {images.map((src, n) => (
             <button key={src + n} type="button" className={n === i ? "on" : ""} onClick={() => setI(n)} aria-label={`Show photo ${n + 1}`} aria-pressed={n === i}>
-              <img src={src} alt="" loading="lazy" />
+              <img src={thumb(src, 250)} alt="" loading="lazy" />
             </button>
           ))}
         </div>
